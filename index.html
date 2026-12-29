@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Midway Souvenir Checklist</title>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <script>
 (function () {
   try {
@@ -203,6 +206,18 @@
   .hero-box.is-complete {
     background: var(--complete-bg);
   }
+  .hero-table,
+  .shared-table {
+    width: 100%;
+    border-collapse: collapse;
+    border-spacing: 0;
+  }
+  .hero-hdr-cell,
+  .shared-hdr-cell {
+    padding: 0;
+    font-weight: inherit;
+    text-align: left;
+  }
   .hero-hdr {
     display: flex;
     align-items: center;
@@ -231,21 +246,37 @@
     white-space: nowrap;
   }
   .item-list {
-    list-style: none;
     margin: 0;
-    padding: 2px 0;
+    padding: 0;
+  }
+  .shared-table > thead,
+  .shared-table > thead > tr,
+  .shared-table > thead > tr > th {
+    display: block;
+  }
+  .shared-table > thead h2.bucket-hdr {
+    margin: 14px 0 6px 0;
   }
   .item-list.shared-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
     padding: 4px;
     gap: 2px 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
   }
-  .item-row {
+  .item-list.shared-grid > .item-row,
+  .item-list.shared-grid > .item-row > td {
+    display: block;
+  }
+  .item-row > td {
+    padding: 0;
     border-bottom: 1px dotted var(--row-sep);
   }
-  .item-row:last-child { border-bottom: none; }
-  .item-list.shared-grid .item-row { border-bottom: 1px dotted var(--shared-sep); }
+  .hero-table .item-row:first-child > td { padding-top: 2px; }
+  .hero-table .item-row:last-child > td { padding-bottom: 2px; border-bottom: none; }
+  .item-list.shared-grid .item-row > td { border-bottom: 1px dotted var(--shared-sep); }
+  .item-list.shared-grid .item-row:last-child > td { border-bottom: 1px dotted var(--shared-sep); }
   .item-label {
     display: flex;
     align-items: center;
@@ -281,12 +312,111 @@
     padding: 10px;
     margin: 8px 0;
   }
+  .cv-panel {
+    border: 2px solid var(--border);
+    background: var(--surface);
+    padding: 8px 10px;
+    margin-bottom: 10px;
+  }
+  .cv-panel-hdr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 6px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .cv-panel-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .cv-error {
+    padding: 6px 8px;
+    border: 1px solid var(--border);
+    background: var(--notice-bg);
+    margin-bottom: 6px;
+  }
+  .cv-list {
+    max-height: 260px;
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    background: var(--surface-alt);
+    padding: 6px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 3px 10px;
+  }
+  .cv-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    padding: 1px 3px;
+  }
+  .cv-item:hover { background: var(--hover-bg); }
+  .cv-item.cv-low { background: var(--notice-bg); }
+  .cv-tag {
+    font-size: 11px;
+    color: var(--muted);
+    margin-left: auto;
+  }
   footer {
     margin-top: 16px;
     padding-top: 6px;
     border-top: 1px solid var(--border);
     font-size: 11px;
     color: var(--footer-fg);
+  }
+  @media print {
+    .hero-box {
+      -webkit-box-decoration-break: clone;
+      box-decoration-break: clone;
+    }
+    .hero-table thead,
+    .shared-table thead {
+      display: table-header-group;
+    }
+    .hero-table tbody,
+    .shared-table tbody {
+      display: table-row-group;
+    }
+    .hero-table tr,
+    .shared-table tr {
+      display: table-row;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .shared-table > thead > tr > th,
+    .item-list.shared-grid > .item-row > td {
+      display: table-cell;
+    }
+    #shared-section {
+      margin-top: 14px;
+    }
+    .shared-table > thead h2.bucket-hdr {
+      margin: 0;
+    }
+    .item-list.shared-grid {
+      padding: 0;
+      border: 1px solid var(--border);
+    }
+    .item-list.shared-grid .item-row:last-child > td {
+      border-bottom: none;
+    }
+    h2.bucket-hdr {
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+    .hero-hdr,
+    h2.bucket-hdr {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
   }
 </style>
 </head>
@@ -325,12 +455,31 @@
     <button type="button" id="btn-link" hidden>Link State File</button>
     <button type="button" id="btn-export">Export JSON</button>
     <button type="button" id="btn-import">Import JSON</button>
+    <button type="button" id="btn-scan">Import Screenshot</button>
     <button type="button" id="btn-reset">Reset</button>
     <span class="state-badge" id="state-badge">State: loading...</span>
     <input type="file" id="file-import" accept=".json,application/json" hidden>
+    <input type="file" id="file-scan" accept="image/*" hidden>
     <a href="#shared-section" hidden>[Jump to Shared]</a>
   </div>
 </fieldset>
+
+<section id="cv-review" class="cv-panel" hidden>
+  <div class="cv-panel-hdr">
+    <strong id="cv-summary">Screenshot Scan</strong>
+    <button type="button" id="cv-close">Close</button>
+  </div>
+  <div id="cv-error" class="cv-error" hidden></div>
+  <div id="cv-body" hidden>
+    <div class="cv-panel-actions">
+      <label><input type="radio" name="cv-mode" value="merge" checked> Merge (add to current)</label>
+      <label><input type="radio" name="cv-mode" value="overwrite"> Overwrite souvenirs</label>
+      <button type="button" id="cv-apply">Apply to Checklist</button>
+      <button type="button" id="cv-export">Export JSON</button>
+    </div>
+    <div id="cv-list" class="cv-list"></div>
+  </div>
+</section>
 
 <main id="app"></main>
 
@@ -339,6 +488,8 @@
 </footer>
 
 <script src="souvenirs-db.js"></script>
+<script src="souvenirs-cv.js"></script>
+<script src="souvenirs-cv-engine.js"></script>
 <script>
 (function () {
   "use strict";
@@ -392,6 +543,9 @@
   }
 
   const validSlugs = new Set(DB.items.map(function (it) { return it.slug; }));
+  const itemBySlug = new Map(DB.items.map(function (it) { return [it.slug, it]; }));
+  let preservedHeroes = [];
+  let preservedAntiques = [];
 
   function toTitleCase(id) {
     return id.split("_").map(function (w) {
@@ -402,9 +556,9 @@
   function buildPayload(set) {
     return {
       v: 1,
-      heroes: [],
+      heroes: preservedHeroes.slice(),
       souvenirs: Array.from(set).sort(),
-      antiques: [],
+      antiques: preservedAntiques.slice(),
       updatedAt: Date.now()
     };
   }
@@ -412,6 +566,8 @@
   function parseStateData(data) {
     const next = new Set();
     if (data && Array.isArray(data.souvenirs)) {
+      if (Array.isArray(data.heroes)) preservedHeroes = data.heroes.slice();
+      if (Array.isArray(data.antiques)) preservedAntiques = data.antiques.slice();
       data.souvenirs.forEach(function (s) {
         if (validSlugs.has(s)) next.add(s);
       });
@@ -587,8 +743,10 @@
 
   function makeItemRow(item) {
     const isOwned = collected.has(item.slug);
-    const li = document.createElement("li");
-    li.className = "item-row" + (isOwned ? " checked" : "");
+    const tr = document.createElement("tr");
+    tr.className = "item-row" + (isOwned ? " checked" : "");
+
+    const td = document.createElement("td");
 
     const label = document.createElement("label");
     label.className = "item-label";
@@ -611,8 +769,9 @@
     label.appendChild(cb);
     label.appendChild(img);
     label.appendChild(span);
-    li.appendChild(label);
-    return li;
+    td.appendChild(label);
+    tr.appendChild(td);
+    return tr;
   }
 
   function makeHeroBox(hero) {
@@ -627,6 +786,14 @@
 
     const box = document.createElement("section");
     box.className = "hero-box" + (ownedCount === hero.items.length ? " is-complete" : "");
+
+    const table = document.createElement("table");
+    table.className = "hero-table";
+
+    const thead = document.createElement("thead");
+    const hdrRow = document.createElement("tr");
+    const hdrCell = document.createElement("th");
+    hdrCell.className = "hero-hdr-cell";
 
     const hdr = document.createElement("div");
     hdr.className = "hero-hdr";
@@ -652,14 +819,18 @@
 
     hdr.appendChild(titleWrap);
     hdr.appendChild(cnt);
-    box.appendChild(hdr);
+    hdrCell.appendChild(hdr);
+    hdrRow.appendChild(hdrCell);
+    thead.appendChild(hdrRow);
+    table.appendChild(thead);
 
-    const ul = document.createElement("ul");
-    ul.className = "item-list";
+    const tbody = document.createElement("tbody");
+    tbody.className = "item-list";
     for (let i = 0; i < visibleItems.length; i++) {
-      ul.appendChild(makeItemRow(visibleItems[i]));
+      tbody.appendChild(makeItemRow(visibleItems[i]));
     }
-    box.appendChild(ul);
+    table.appendChild(tbody);
+    box.appendChild(table);
     return box;
   }
 
@@ -678,9 +849,9 @@
     const h2 = document.createElement("h2");
     h2.className = "bucket-hdr";
     h2.textContent = "Shared / No Hero (" + ownedCount + "/" + sharedItems.length + ")";
-    wrap.appendChild(h2);
 
     if (visibleItems.length === 0) {
+      wrap.appendChild(h2);
       const p = document.createElement("div");
       p.className = "empty-msg";
       p.textContent = "No shared souvenirs match the current filter.";
@@ -688,15 +859,25 @@
       return wrap;
     }
 
-    const box = document.createElement("div");
-    box.className = "hero-box";
-    const ul = document.createElement("ul");
-    ul.className = "item-list shared-grid";
+    const table = document.createElement("table");
+    table.className = "shared-table";
+
+    const thead = document.createElement("thead");
+    const hdrRow = document.createElement("tr");
+    const hdrCell = document.createElement("th");
+    hdrCell.className = "shared-hdr-cell";
+    hdrCell.appendChild(h2);
+    hdrRow.appendChild(hdrCell);
+    thead.appendChild(hdrRow);
+    table.appendChild(thead);
+
+    const tbody = document.createElement("tbody");
+    tbody.className = "item-list shared-grid";
     for (let i = 0; i < visibleItems.length; i++) {
-      ul.appendChild(makeItemRow(visibleItems[i]));
+      tbody.appendChild(makeItemRow(visibleItems[i]));
     }
-    box.appendChild(ul);
-    wrap.appendChild(box);
+    table.appendChild(tbody);
+    wrap.appendChild(table);
     return wrap;
   }
 
@@ -942,6 +1123,157 @@
       }
     };
     reader.readAsText(file);
+  });
+
+  // Import Screenshot (client-side CV)
+  const scanBtn = document.getElementById("btn-scan");
+  const scanInput = document.getElementById("file-scan");
+  const cvReview = document.getElementById("cv-review");
+  const cvSummary = document.getElementById("cv-summary");
+  const cvError = document.getElementById("cv-error");
+  const cvBody = document.getElementById("cv-body");
+  const cvList = document.getElementById("cv-list");
+  let cvSelectedSlugs = new Set();
+
+  function getCvMode() {
+    const el = document.querySelector('input[name="cv-mode"]:checked');
+    return el ? el.value : "merge";
+  }
+
+  function buildCvResultSet() {
+    const mode = getCvMode();
+    const out = mode === "merge" ? new Set(collected) : new Set();
+    cvSelectedSlugs.forEach(function (slug) { out.add(slug); });
+    return out;
+  }
+
+  function showCvError(msg) {
+    cvReview.hidden = false;
+    cvSummary.textContent = "Screenshot Scan Failed";
+    cvError.textContent = msg;
+    cvError.hidden = false;
+    cvBody.hidden = true;
+  }
+
+  function renderCvReview(res) {
+    cvReview.hidden = false;
+    cvError.hidden = true;
+    cvBody.hidden = false;
+    cvSelectedSlugs = new Set(res.collected.map(function (c) { return c.slug; }));
+
+    let summary = "Detected " + res.collectedCount + " / " + res.totalSlots + " collected souvenirs";
+    if (res.lowConfidenceCount > 0) {
+      summary += " (" + res.lowConfidenceCount + " low-confidence flagged)";
+    }
+    cvSummary.textContent = summary;
+
+    cvList.innerHTML = "";
+    if (!res.collected.length) {
+      cvList.innerHTML = '<div style="padding:4px;color:var(--muted);">No collected souvenirs detected (0 / 184).</div>';
+      return;
+    }
+
+    // Sort low-confidence first, then alphabetically by souvenir name
+    const sorted = res.collected.slice().sort(function (a, b) {
+      if (a.lowConfidence !== b.lowConfidence) return a.lowConfidence ? -1 : 1;
+      const na = (itemBySlug.get(a.slug) || {}).name || a.slug;
+      const nb = (itemBySlug.get(b.slug) || {}).name || b.slug;
+      return na.localeCompare(nb);
+    });
+
+    sorted.forEach(function (entry) {
+      const it = itemBySlug.get(entry.slug);
+      const label = document.createElement("label");
+      label.className = "cv-item" + (entry.lowConfidence ? " cv-low" : "");
+
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = true;
+      cb.addEventListener("change", function () {
+        if (cb.checked) cvSelectedSlugs.add(entry.slug);
+        else cvSelectedSlugs.delete(entry.slug);
+      });
+
+      const span = document.createElement("span");
+      span.textContent = it ? it.name : entry.slug;
+
+      label.appendChild(cb);
+      label.appendChild(span);
+
+      if (entry.lowConfidence) {
+        const tag = document.createElement("span");
+        tag.className = "cv-tag";
+        tag.textContent = "[low conf]";
+        tag.title = "Match score: " + entry.score.toFixed(2);
+        label.appendChild(tag);
+      }
+
+      cvList.appendChild(label);
+    });
+  }
+
+  scanBtn.addEventListener("click", function () {
+    scanInput.value = "";
+    scanInput.click();
+  });
+
+  scanInput.addEventListener("change", function () {
+    const file = scanInput.files && scanInput.files[0];
+    if (!file) return;
+    if (!window.MidwayCV || !window.SOUVENIRS_CV) {
+      showCvError("CV engine or reference database failed to load.");
+      return;
+    }
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = function () {
+      URL.revokeObjectURL(url);
+      try {
+        const canvas = document.createElement("canvas");
+        canvas.width = img.naturalWidth;
+        canvas.height = img.naturalHeight;
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        ctx.drawImage(img, 0, 0);
+        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const res = window.MidwayCV.analyzeImageData(imageData, window.SOUVENIRS_CV);
+        if (!res.ok) {
+          showCvError(res.error);
+        } else {
+          renderCvReview(res);
+        }
+      } catch (err) {
+        showCvError("Failed to analyze screenshot: " + err.message);
+      }
+    };
+    img.onerror = function () {
+      URL.revokeObjectURL(url);
+      showCvError("Could not decode image file. Please upload a PNG or JPG screenshot.");
+    };
+    img.src = url;
+  });
+
+  document.getElementById("cv-close").addEventListener("click", function () {
+    cvReview.hidden = true;
+  });
+
+  document.getElementById("cv-apply").addEventListener("click", function () {
+    collected = buildCvResultSet();
+    persistState();
+    render();
+    cvReview.hidden = true;
+  });
+
+  document.getElementById("cv-export").addEventListener("click", function () {
+    const payload = JSON.stringify(buildPayload(buildCvResultSet()), null, 2);
+    const blob = new Blob([payload], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = STATE_FILE;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
   });
 
   // Reset
