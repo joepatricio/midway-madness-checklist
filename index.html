@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Midway Souvenir Checklist</title>
+<script>
+(function () {
+  try {
+    var t = localStorage.getItem("midway_souvenir_theme_v1");
+    if (t === "dark" || t === "light") document.documentElement.dataset.theme = t;
+  } catch (_) {}
+})();
+</script>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #ffffff;
+    --fg: #000000;
+    --border: #000000;
+    --surface: #ffffff;
+    --surface-alt: #f8f8f8;
+    --header-bg: #efefef;
+    --hero-hdr-bg: #e4e4e4;
+    --complete-bg: #f4f4f4;
+    --muted: #333333;
+    --footer-fg: #444444;
+    --checked-fg: #666666;
+    --row-sep: #cccccc;
+    --shared-sep: #dddddd;
+    --hover-bg: #ffffcc;
+    --notice-bg: #ffffcc;
+    --live-bg: #d8f8d8;
+    --btn-bg: #e0e0e0;
+    --btn-hover: #d0d0d0;
+    --btn-active: #bdbdbd;
+    --bucket-bg: #000000;
+    --bucket-fg: #ffffff;
+    --link: #0000ee;
+    --link-visited: #551a8b;
+    --icon-bg: #111111;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --bg: #111111;
+      --fg: #e8e8e8;
+      --border: #777777;
+      --surface: #1a1a1a;
+      --surface-alt: #202020;
+      --header-bg: #1e1e1e;
+      --hero-hdr-bg: #2a2a2a;
+      --complete-bg: #161616;
+      --muted: #aaaaaa;
+      --footer-fg: #aaaaaa;
+      --checked-fg: #9e9e9e;
+      --row-sep: #3a3a3a;
+      --shared-sep: #3a3a3a;
+      --hover-bg: #333300;
+      --notice-bg: #333300;
+      --live-bg: #1b3b1b;
+      --btn-bg: #2c2c2c;
+      --btn-hover: #3c3c3c;
+      --btn-active: #4c4c4c;
+      --bucket-bg: #e8e8e8;
+      --bucket-fg: #111111;
+      --link: #6ea8fe;
+      --link-visited: #c29ffa;
+      --icon-bg: #000000;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #111111;
+    --fg: #e8e8e8;
+    --border: #777777;
+    --surface: #1a1a1a;
+    --surface-alt: #202020;
+    --header-bg: #1e1e1e;
+    --hero-hdr-bg: #2a2a2a;
+    --complete-bg: #161616;
+    --muted: #aaaaaa;
+    --footer-fg: #aaaaaa;
+    --checked-fg: #9e9e9e;
+    --row-sep: #3a3a3a;
+    --shared-sep: #3a3a3a;
+    --hover-bg: #333300;
+    --notice-bg: #333300;
+    --live-bg: #1b3b1b;
+    --btn-bg: #2c2c2c;
+    --btn-hover: #3c3c3c;
+    --btn-active: #4c4c4c;
+    --bucket-bg: #e8e8e8;
+    --bucket-fg: #111111;
+    --link: #6ea8fe;
+    --link-visited: #c29ffa;
+    --icon-bg: #000000;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 12px;
+    padding: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: ui-monospace, "Cascadia Mono", "Consolas", "Courier New", monospace;
+    font-size: 13px;
+    line-height: 1.35;
+  }
+  header {
+    border: 2px solid var(--border);
+    background: var(--header-bg);
+    padding: 8px 10px;
+    margin-bottom: 10px;
+  }
+  h1 {
+    margin: 0 0 4px 0;
+    font-size: 16px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .meta { font-size: 12px; color: var(--muted); }
+  .stats {
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px solid var(--border);
+    font-weight: bold;
+  }
+  .noscript-notice {
+    border: 2px solid var(--border);
+    background: var(--notice-bg);
+    padding: 10px;
+    margin-bottom: 12px;
+  }
+  fieldset.controls {
+    border: 1px solid var(--border);
+    background: var(--surface-alt);
+    padding: 6px 10px 8px 10px;
+    margin: 0 0 12px 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 18px;
+    align-items: center;
+  }
+  fieldset.controls legend {
+    font-weight: bold;
+    padding: 0 4px;
+    text-transform: uppercase;
+    font-size: 12px;
+  }
+  .ctrl-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .ctrl-label { font-weight: bold; }
+  .ctrl-group label {
+    cursor: pointer;
+    user-select: none;
+  }
+  .state-badge {
+    font-size: 11px;
+    padding: 2px 5px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .state-badge.is-live {
+    background: var(--live-bg);
+    font-weight: bold;
+  }
+  button {
+    font-family: inherit;
+    font-size: 12px;
+    background: var(--btn-bg);
+    color: var(--fg);
+    border: 1px solid var(--border);
+    padding: 2px 8px;
+    cursor: pointer;
+  }
+  button:hover { background: var(--btn-hover); }
+  button:active { background: var(--btn-active); }
+  a { color: var(--link); }
+  a:visited { color: var(--link-visited); }
+  h2.bucket-hdr {
+    margin: 14px 0 6px 0;
+    padding: 4px 8px;
+    font-size: 13px;
+    text-transform: uppercase;
+    background: var(--bucket-bg);
+    color: var(--bucket-fg);
+    border: 1px solid var(--border);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .hero-box {
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .hero-box.is-complete {
+    background: var(--complete-bg);
+  }
+  .hero-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 4px 6px;
+    background: var(--hero-hdr-bg);
+    border-bottom: 1px solid var(--border);
+    font-weight: bold;
+  }
+  .hero-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .hero-icon {
+    width: 20px;
+    height: 20px;
+    object-fit: contain;
+    display: block;
+    border: 1px solid var(--border);
+    background: var(--icon-bg);
+  }
+  .hero-count {
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .item-list {
+    list-style: none;
+    margin: 0;
+    padding: 2px 0;
+  }
+  .item-list.shared-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    padding: 4px;
+    gap: 2px 8px;
+  }
+  .item-row {
+    border-bottom: 1px dotted var(--row-sep);
+  }
+  .item-row:last-child { border-bottom: none; }
+  .item-list.shared-grid .item-row { border-bottom: 1px dotted var(--shared-sep); }
+  .item-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 6px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .item-label:hover { background: var(--hover-bg); }
+  .item-label input[type="checkbox"] {
+    margin: 0;
+    flex-shrink: 0;
+  }
+  .item-icon {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+    display: block;
+    border: 1px solid var(--border);
+    background: var(--icon-bg);
+    flex-shrink: 0;
+  }
+  .item-row.checked .item-name {
+    text-decoration: line-through;
+    color: var(--checked-fg);
+  }
+  .item-row.checked .item-icon {
+    opacity: 0.45;
+  }
+  .empty-msg {
+    border: 1px solid var(--border);
+    background: var(--surface-alt);
+    padding: 10px;
+    margin: 8px 0;
+  }
+  footer {
+    margin-top: 16px;
+    padding-top: 6px;
+    border-top: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--footer-fg);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Midway Souvenir Checklist</h1>
+  <div class="meta" id="meta-line"></div>
+  <div class="stats" id="stats-line"></div>
+</header>
+
+<noscript>
+  <div class="noscript-notice">
+    <strong>JAVASCRIPT DISABLED:</strong> This checklist requires JavaScript to load <code>souvenirs-db.js</code>, render souvenirs by hero, and persist your state to <code>souvenir-state.json</code> or <code>localStorage</code>. Please enable JavaScript and reload the page.
+  </div>
+</noscript>
+
+<fieldset class="controls">
+  <legend>Controls</legend>
+
+  <div class="ctrl-group">
+    <span class="ctrl-label">Status:</span>
+    <label><input type="radio" name="status" value="all" checked> All</label>
+    <label><input type="radio" name="status" value="uncollected"> Uncollected</label>
+    <label><input type="radio" name="status" value="collected"> Collected</label>
+  </div>
+
+  <div class="ctrl-group">
+    <span class="ctrl-label">Order:</span>
+    <label><input type="radio" name="order" value="alpha" checked> Alphabetical</label>
+    <label><input type="radio" name="order" value="bucket"> Completion Bucket</label>
+  </div>
+
+  <div class="ctrl-group">
+    <button type="button" id="btn-theme">Dark Mode</button>
+    <button type="button" id="btn-link" hidden>Link State File</button>
+    <button type="button" id="btn-export">Export JSON</button>
+    <button type="button" id="btn-import">Import JSON</button>
+    <button type="button" id="btn-reset">Reset</button>
+    <span class="state-badge" id="state-badge">State: loading...</span>
+    <input type="file" id="file-import" accept=".json,application/json" hidden>
+    <a href="#shared-section" hidden>[Jump to Shared]</a>
+  </div>
+</fieldset>
+
+<main id="app"></main>
+
+<footer>
+  Loads <code>souvenir-state.json</code> on first load (when served over HTTP or linked via File System Access) with <code>localStorage</code> fallback. Export/Import is compatible with <code>midway-collection-*.json</code>.
+</footer>
+
+<script src="souvenirs-db.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  const STORAGE_KEY = "midway_souvenir_collected_v1";
+  const THEME_KEY = "midway_souvenir_theme_v1";
+  const STATE_FILE = "souvenir-state.json";
+  const IDB_NAME = "midway_souvenir_fs_v1";
+  const IDB_STORE = "handles";
+  const VALVE_CDN = "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/";
+  const DB = window.SOUVENIRS_DB;
+
+  const metaEl = document.getElementById("meta-line");
+  const statsEl = document.getElementById("stats-line");
+  const appEl = document.getElementById("app");
+  const themeBtn = document.getElementById("btn-theme");
+  const linkBtn = document.getElementById("btn-link");
+  const stateBadge = document.getElementById("state-badge");
+
+  // Dark mode toggle (persisted in localStorage, respects prefers-color-scheme by default)
+  function isDarkActive() {
+    const explicit = document.documentElement.dataset.theme;
+    if (explicit === "dark") return true;
+    if (explicit === "light") return false;
+    return !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  }
+
+  function syncThemeButton() {
+    const dark = isDarkActive();
+    themeBtn.textContent = dark ? "Light Mode" : "Dark Mode";
+    themeBtn.setAttribute("aria-pressed", String(dark));
+  }
+
+  themeBtn.addEventListener("click", function () {
+    const next = isDarkActive() ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem(THEME_KEY, next); } catch (_) {}
+    syncThemeButton();
+  });
+
+  if (window.matchMedia) {
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    if (mq.addEventListener) mq.addEventListener("change", syncThemeButton);
+    else if (mq.addListener) mq.addListener(syncThemeButton);
+  }
+  syncThemeButton();
+
+  if (!DB || !Array.isArray(DB.items)) {
+    appEl.innerHTML = '<div class="empty-msg"><strong>ERROR:</strong> Failed to load <code>souvenirs-db.js</code>. Ensure it is in the same directory as this HTML file.</div>';
+    return;
+  }
+
+  const validSlugs = new Set(DB.items.map(function (it) { return it.slug; }));
+
+  function toTitleCase(id) {
+    return id.split("_").map(function (w) {
+      return w.charAt(0).toUpperCase() + w.slice(1);
+    }).join(" ");
+  }
+
+  function buildPayload(set) {
+    return {
+      v: 1,
+      heroes: [],
+      souvenirs: Array.from(set).sort(),
+      antiques: [],
+      updatedAt: Date.now()
+    };
+  }
+
+  function parseStateData(data) {
+    const next = new Set();
+    if (data && Array.isArray(data.souvenirs)) {
+      data.souvenirs.forEach(function (s) {
+        if (validSlugs.has(s)) next.add(s);
+      });
+      return next;
+    }
+    if (data && Array.isArray(data.items)) {
+      data.items.forEach(function (it) {
+        if (it && it.collected && validSlugs.has(it.slug)) next.add(it.slug);
+      });
+      return next;
+    }
+    return null;
+  }
+
+  // IndexedDB helpers for persisting FileSystemFileHandle across reloads
+  function openHandleDB() {
+    return new Promise(function (resolve, reject) {
+      if (!window.indexedDB) { resolve(null); return; }
+      const req = indexedDB.open(IDB_NAME, 1);
+      req.onupgradeneeded = function () {
+        req.result.createObjectStore(IDB_STORE);
+      };
+      req.onsuccess = function () { resolve(req.result); };
+      req.onerror = function () { reject(req.error); };
+    });
+  }
+
+  async function loadSavedHandle() {
+    try {
+      const db = await openHandleDB();
+      if (!db) return null;
+      return await new Promise(function (resolve) {
+        const tx = db.transaction(IDB_STORE, "readonly");
+        const req = tx.objectStore(IDB_STORE).get("stateFile");
+        req.onsuccess = function () { resolve(req.result || null); };
+        req.onerror = function () { resolve(null); };
+      });
+    } catch (_) {
+      return null;
+    }
+  }
+
+  async function saveHandle(handle) {
+    try {
+      const db = await openHandleDB();
+      if (!db) return;
+      await new Promise(function (resolve) {
+        const tx = db.transaction(IDB_STORE, "readwrite");
+        tx.objectStore(IDB_STORE).put(handle, "stateFile");
+        tx.oncomplete = function () { resolve(); };
+        tx.onerror = function () { resolve(); };
+      });
+    } catch (_) {}
+  }
+
+  function loadFromLocalStorage() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const arr = JSON.parse(raw);
+        if (Array.isArray(arr)) {
+          const s = new Set();
+          arr.forEach(function (slug) {
+            if (validSlugs.has(slug)) s.add(slug);
+          });
+          return s;
+        }
+      }
+    } catch (_) {}
+    return new Set();
+  }
+
+  function saveToLocalStorage(set) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(set)));
+    } catch (_) {}
+  }
+
+  let fileHandle = null;
+  let pendingHandle = null;
+  let writeChain = Promise.resolve();
+  let collected = loadFromLocalStorage();
+  let filterStatus = "all";
+  let orderMode = "alpha";
+
+  function setBadge(text, isLive) {
+    stateBadge.textContent = text;
+    stateBadge.classList.toggle("is-live", !!isLive);
+  }
+
+  function persistState() {
+    saveToLocalStorage(collected);
+    if (!fileHandle) return;
+    const json = JSON.stringify(buildPayload(collected), null, 2) + "\n";
+    const handleRef = fileHandle;
+    writeChain = writeChain.then(async function () {
+      try {
+        const writable = await handleRef.createWritable();
+        await writable.write(json);
+        await writable.close();
+        setBadge("State: " + handleRef.name + " (live)", true);
+      } catch (err) {
+        setBadge("State: write failed (saved in localStorage)", false);
+      }
+    });
+  }
+
+  async function readFromHandle(handle) {
+    const file = await handle.getFile();
+    const text = await file.text();
+    if (!text.trim()) return new Set();
+    return parseStateData(JSON.parse(text));
+  }
+
+  // Pre-group items by onlyHero (null = shared)
+  const heroMap = new Map();
+  const sharedItems = [];
+
+  for (let i = 0; i < DB.items.length; i++) {
+    const item = DB.items[i];
+    if (item.onlyHero) {
+      if (!heroMap.has(item.onlyHero)) heroMap.set(item.onlyHero, []);
+      heroMap.get(item.onlyHero).push(item);
+    } else {
+      sharedItems.push(item);
+    }
+  }
+
+  const heroes = Array.from(heroMap.entries()).map(function (entry) {
+    const id = entry[0];
+    const items = entry[1].slice().sort(function (a, b) {
+      return a.name.localeCompare(b.name);
+    });
+    return { id: id, title: toTitleCase(id), items: items };
+  }).sort(function (a, b) {
+    return a.title.localeCompare(b.title);
+  });
+
+  sharedItems.sort(function (a, b) {
+    return a.name.localeCompare(b.name);
+  });
+
+  metaEl.textContent =
+    "Patch " + DB.version.patch +
+    " (Updated " + DB.version.updated + ") | " +
+    heroes.length + " Heroes | " +
+    DB.items.length + " Souvenirs";
+
+  function matchesFilter(slug) {
+    const isOwned = collected.has(slug);
+    if (filterStatus === "uncollected") return !isOwned;
+    if (filterStatus === "collected") return isOwned;
+    return true;
+  }
+
+  function setIconSources(img, valvePath) {
+    const flatFallback = "assets/" + valvePath.split("/").pop();
+    const nestedFallback = "assets/" + valvePath;
+    const fallbacks = flatFallback === nestedFallback
+      ? [flatFallback]
+      : [flatFallback, nestedFallback];
+    let idx = 0;
+    img.onerror = function () {
+      if (idx < fallbacks.length) {
+        img.src = fallbacks[idx++];
+      } else {
+        img.onerror = null;
+        img.style.display = "none";
+      }
+    };
+    img.src = VALVE_CDN + valvePath;
+  }
+
+  function makeItemRow(item) {
+    const isOwned = collected.has(item.slug);
+    const li = document.createElement("li");
+    li.className = "item-row" + (isOwned ? " checked" : "");
+
+    const label = document.createElement("label");
+    label.className = "item-label";
+
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.checked = isOwned;
+    cb.dataset.slug = item.slug;
+
+    const img = document.createElement("img");
+    img.className = "item-icon";
+    img.alt = "";
+    img.loading = "lazy";
+    setIconSources(img, item.icon);
+
+    const span = document.createElement("span");
+    span.className = "item-name";
+    span.textContent = item.name;
+
+    label.appendChild(cb);
+    label.appendChild(img);
+    label.appendChild(span);
+    li.appendChild(label);
+    return li;
+  }
+
+  function makeHeroBox(hero) {
+    let ownedCount = 0;
+    const visibleItems = [];
+    for (let i = 0; i < hero.items.length; i++) {
+      const it = hero.items[i];
+      if (collected.has(it.slug)) ownedCount++;
+      if (matchesFilter(it.slug)) visibleItems.push(it);
+    }
+    if (visibleItems.length === 0) return null;
+
+    const box = document.createElement("section");
+    box.className = "hero-box" + (ownedCount === hero.items.length ? " is-complete" : "");
+
+    const hdr = document.createElement("div");
+    hdr.className = "hero-hdr";
+
+    const titleWrap = document.createElement("span");
+    titleWrap.className = "hero-title";
+
+    const icon = document.createElement("img");
+    icon.className = "hero-icon";
+    icon.alt = "";
+    icon.loading = "lazy";
+    setIconSources(icon, "heroes/icons/" + hero.id + ".png");
+
+    const titleText = document.createElement("span");
+    titleText.textContent = hero.title;
+
+    titleWrap.appendChild(icon);
+    titleWrap.appendChild(titleText);
+
+    const cnt = document.createElement("span");
+    cnt.className = "hero-count";
+    cnt.textContent = ownedCount + "/" + hero.items.length;
+
+    hdr.appendChild(titleWrap);
+    hdr.appendChild(cnt);
+    box.appendChild(hdr);
+
+    const ul = document.createElement("ul");
+    ul.className = "item-list";
+    for (let i = 0; i < visibleItems.length; i++) {
+      ul.appendChild(makeItemRow(visibleItems[i]));
+    }
+    box.appendChild(ul);
+    return box;
+  }
+
+  function makeSharedSection() {
+    let ownedCount = 0;
+    const visibleItems = [];
+    for (let i = 0; i < sharedItems.length; i++) {
+      const it = sharedItems[i];
+      if (collected.has(it.slug)) ownedCount++;
+      if (matchesFilter(it.slug)) visibleItems.push(it);
+    }
+
+    const wrap = document.createElement("section");
+    wrap.id = "shared-section";
+
+    const h2 = document.createElement("h2");
+    h2.className = "bucket-hdr";
+    h2.textContent = "Shared / No Hero (" + ownedCount + "/" + sharedItems.length + ")";
+    wrap.appendChild(h2);
+
+    if (visibleItems.length === 0) {
+      const p = document.createElement("div");
+      p.className = "empty-msg";
+      p.textContent = "No shared souvenirs match the current filter.";
+      wrap.appendChild(p);
+      return wrap;
+    }
+
+    const box = document.createElement("div");
+    box.className = "hero-box";
+    const ul = document.createElement("ul");
+    ul.className = "item-list shared-grid";
+    for (let i = 0; i < visibleItems.length; i++) {
+      ul.appendChild(makeItemRow(visibleItems[i]));
+    }
+    box.appendChild(ul);
+    wrap.appendChild(box);
+    return wrap;
+  }
+
+  function updateStats() {
+    let heroOwned = 0;
+    let heroTotal = 0;
+    let zeroHeroes = 0;
+    let partialHeroes = 0;
+    let completeHeroes = 0;
+
+    for (let i = 0; i < heroes.length; i++) {
+      const h = heroes[i];
+      let c = 0;
+      for (let j = 0; j < h.items.length; j++) {
+        if (collected.has(h.items[j].slug)) c++;
+      }
+      heroOwned += c;
+      heroTotal += h.items.length;
+      if (c === 0) zeroHeroes++;
+      else if (c === h.items.length) completeHeroes++;
+      else partialHeroes++;
+    }
+
+    let sharedOwned = 0;
+    for (let i = 0; i < sharedItems.length; i++) {
+      if (collected.has(sharedItems[i].slug)) sharedOwned++;
+    }
+
+    const totalOwned = heroOwned + sharedOwned;
+    const totalAll = DB.items.length;
+    const pct = ((totalOwned / totalAll) * 100).toFixed(1);
+
+    statsEl.textContent =
+      "Total: " + totalOwned + "/" + totalAll + " (" + pct + "%) | " +
+      "Hero: " + heroOwned + "/" + heroTotal + " | " +
+      "Shared: " + sharedOwned + "/" + sharedItems.length + " | " +
+      "Heroes [Zero: " + zeroHeroes + ", Partial: " + partialHeroes + ", Complete: " + completeHeroes + "]";
+  }
+
+  function render() {
+    updateStats();
+    appEl.innerHTML = "";
+    const frag = document.createDocumentFragment();
+
+    if (orderMode === "alpha") {
+      const grid = document.createElement("div");
+      grid.className = "grid";
+      let shown = 0;
+      for (let i = 0; i < heroes.length; i++) {
+        const box = makeHeroBox(heroes[i]);
+        if (box) {
+          grid.appendChild(box);
+          shown++;
+        }
+      }
+      if (shown > 0) {
+        frag.appendChild(grid);
+      } else {
+        const msg = document.createElement("div");
+        msg.className = "empty-msg";
+        msg.textContent = "No hero souvenirs match the current filter.";
+        frag.appendChild(msg);
+      }
+    } else {
+      const buckets = [
+        { label: "Zero Souvenirs", list: [] },
+        { label: "Partially Completed", list: [] },
+        { label: "Completed", list: [] }
+      ];
+      for (let i = 0; i < heroes.length; i++) {
+        const h = heroes[i];
+        let c = 0;
+        for (let j = 0; j < h.items.length; j++) {
+          if (collected.has(h.items[j].slug)) c++;
+        }
+        if (c === 0) buckets[0].list.push(h);
+        else if (c === h.items.length) buckets[2].list.push(h);
+        else buckets[1].list.push(h);
+      }
+
+      let anyShown = false;
+      for (let b = 0; b < buckets.length; b++) {
+        const bucket = buckets[b];
+        const boxes = [];
+        for (let i = 0; i < bucket.list.length; i++) {
+          const box = makeHeroBox(bucket.list[i]);
+          if (box) boxes.push(box);
+        }
+        if (boxes.length === 0) continue;
+        anyShown = true;
+
+        const h2 = document.createElement("h2");
+        h2.className = "bucket-hdr";
+        h2.textContent = bucket.label + " (" + boxes.length + " heroes)";
+        frag.appendChild(h2);
+
+        const grid = document.createElement("div");
+        grid.className = "grid";
+        for (let i = 0; i < boxes.length; i++) grid.appendChild(boxes[i]);
+        frag.appendChild(grid);
+      }
+      if (!anyShown) {
+        const msg = document.createElement("div");
+        msg.className = "empty-msg";
+        msg.textContent = "No hero souvenirs match the current filter.";
+        frag.appendChild(msg);
+      }
+    }
+
+    frag.appendChild(makeSharedSection());
+    appEl.appendChild(frag);
+  }
+
+  // Event delegation for checkboxes
+  appEl.addEventListener("change", function (e) {
+    const target = e.target;
+    if (!target || target.type !== "checkbox" || !target.dataset.slug) return;
+    const slug = target.dataset.slug;
+    if (target.checked) collected.add(slug);
+    else collected.delete(slug);
+    persistState();
+
+    if (filterStatus !== "all" || orderMode === "bucket") {
+      render();
+    } else {
+      const row = target.closest(".item-row");
+      if (row) row.classList.toggle("checked", target.checked);
+      const box = target.closest(".hero-box");
+      if (box) {
+        const cntEl = box.querySelector(".hero-count");
+        if (cntEl) {
+          const allCbs = box.querySelectorAll('input[type="checkbox"]');
+          let checkedCount = 0;
+          for (let i = 0; i < allCbs.length; i++) {
+            if (allCbs[i].checked) checkedCount++;
+          }
+          cntEl.textContent = checkedCount + "/" + allCbs.length;
+          box.classList.toggle("is-complete", checkedCount === allCbs.length);
+        }
+      }
+      const sharedHdr = document.querySelector("#shared-section h2");
+      if (sharedHdr) {
+        let sc = 0;
+        for (let i = 0; i < sharedItems.length; i++) {
+          if (collected.has(sharedItems[i].slug)) sc++;
+        }
+        sharedHdr.textContent = "Shared / No Hero (" + sc + "/" + sharedItems.length + ")";
+      }
+      updateStats();
+    }
+  });
+
+  // Filter & Order controls
+  document.querySelectorAll('input[name="status"]').forEach(function (el) {
+    el.addEventListener("change", function () {
+      filterStatus = el.value;
+      render();
+    });
+  });
+
+  document.querySelectorAll('input[name="order"]').forEach(function (el) {
+    el.addEventListener("change", function () {
+      orderMode = el.value;
+      render();
+    });
+  });
+
+  // Link / Reconnect external state JSON file (File System Access API)
+  const hasFS = typeof window.showOpenFilePicker === "function";
+  if (hasFS) {
+    linkBtn.hidden = false;
+    linkBtn.addEventListener("click", async function () {
+      try {
+        let handle = pendingHandle;
+        if (!handle) {
+          const picked = await window.showOpenFilePicker({
+            multiple: false,
+            types: [{ description: "JSON State File", accept: { "application/json": [".json"] } }]
+          });
+          handle = picked[0];
+        }
+        const perm = await handle.requestPermission({ mode: "readwrite" });
+        if (perm !== "granted") return;
+
+        fileHandle = handle;
+        pendingHandle = null;
+        await saveHandle(handle);
+
+        const fromFile = await readFromHandle(handle);
+        if (fromFile && (fromFile.size > 0 || collected.size === 0)) {
+          collected = fromFile;
+          saveToLocalStorage(collected);
+        } else {
+          persistState();
+        }
+        linkBtn.textContent = "Change State File";
+        setBadge("State: " + handle.name + " (live)", true);
+        render();
+      } catch (err) {
+        if (err && err.name !== "AbortError") {
+          alert("Could not link state file: " + err.message);
+        }
+      }
+    });
+  }
+
+  // Export JSON (midway-collection / souvenir-state format)
+  document.getElementById("btn-export").addEventListener("click", function () {
+    const blob = new Blob([JSON.stringify(buildPayload(collected), null, 2) + "\n"], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = STATE_FILE;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  });
+
+  // Import JSON (supports souvenir-state.json, midway-collection-*.json, or souvenir-checklist.json)
+  const fileInput = document.getElementById("file-import");
+  document.getElementById("btn-import").addEventListener("click", function () {
+    fileInput.value = "";
+    fileInput.click();
+  });
+  fileInput.addEventListener("change", function () {
+    const file = fileInput.files && fileInput.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function () {
+      try {
+        const next = parseStateData(JSON.parse(String(reader.result)));
+        if (!next) {
+          alert("Unrecognized JSON format. Expected { souvenirs: [...] } or { items: [...] }.");
+          return;
+        }
+        collected = next;
+        persistState();
+        render();
+        alert("Imported " + collected.size + " collected souvenirs.");
+      } catch (err) {
+        alert("Failed to parse JSON: " + err.message);
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  // Reset
+  document.getElementById("btn-reset").addEventListener("click", function () {
+    if (!confirm("Reset checklist? This cannot be undone.")) return;
+    collected = new Set();
+    persistState();
+    render();
+  });
+
+  // Initial load: 1) saved FileSystemFileHandle if granted, 2) fetch ./souvenir-state.json, 3) localStorage
+  async function init() {
+    let loadedSource = "localStorage";
+
+    if (hasFS) {
+      const saved = await loadSavedHandle();
+      if (saved) {
+        try {
+          const perm = await saved.queryPermission({ mode: "readwrite" });
+          if (perm === "granted") {
+            fileHandle = saved;
+            const fromFile = await readFromHandle(saved);
+            if (fromFile) {
+              collected = fromFile;
+              saveToLocalStorage(collected);
+            }
+            linkBtn.textContent = "Change State File";
+            setBadge("State: " + saved.name + " (live)", true);
+            render();
+            return;
+          } else {
+            pendingHandle = saved;
+            linkBtn.textContent = "Reconnect " + saved.name;
+          }
+        } catch (_) {}
+      }
+    }
+
+    // Try loading souvenir-state.json over HTTP (no-op on file:// CORS)
+    if (location.protocol !== "file:") {
+      try {
+        const res = await fetch("./" + STATE_FILE, { cache: "no-store" });
+        if (res.ok) {
+          const fromJson = parseStateData(await res.json());
+          if (fromJson && (fromJson.size > 0 || collected.size === 0)) {
+            collected = fromJson;
+            saveToLocalStorage(collected);
+            loadedSource = STATE_FILE + " (read) + localStorage";
+          }
+        }
+      } catch (_) {}
+    }
+
+    setBadge("State: " + loadedSource, false);
+    render();
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>

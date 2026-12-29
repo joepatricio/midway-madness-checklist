@@ -1,0 +1,3 @@
+# Ignore cached offline assets while keeping the assets/ directory tracked
+assets/*
+!assets/.gitkeep
