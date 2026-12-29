@@ -33,7 +33,6 @@
     --shared-sep: #dddddd;
     --hover-bg: #ffffcc;
     --notice-bg: #ffffcc;
-    --live-bg: #d8f8d8;
     --btn-bg: #e0e0e0;
     --btn-hover: #d0d0d0;
     --btn-active: #bdbdbd;
@@ -61,7 +60,6 @@
       --shared-sep: #3a3a3a;
       --hover-bg: #333300;
       --notice-bg: #333300;
-      --live-bg: #1b3b1b;
       --btn-bg: #2c2c2c;
       --btn-hover: #3c3c3c;
       --btn-active: #4c4c4c;
@@ -89,7 +87,6 @@
     --shared-sep: #3a3a3a;
     --hover-bg: #333300;
     --notice-bg: #333300;
-    --live-bg: #1b3b1b;
     --btn-bg: #2c2c2c;
     --btn-hover: #3c3c3c;
     --btn-active: #4c4c4c;
@@ -122,16 +119,22 @@
     letter-spacing: 0.5px;
   }
   .meta { font-size: 12px; color: var(--muted); }
+  .header-hint {
+    margin-top: 4px;
+    font-size: 11px;
+    color: var(--muted);
+  }
   .stats {
     margin-top: 6px;
     padding-top: 6px;
     border-top: 1px solid var(--border);
     font-weight: bold;
   }
-  .noscript-notice {
+  .noscript-notice,
+  .storage-warning {
     border: 2px solid var(--border);
     background: var(--notice-bg);
-    padding: 10px;
+    padding: 8px 10px;
     margin-bottom: 12px;
   }
   fieldset.controls {
@@ -160,16 +163,6 @@
   .ctrl-group label {
     cursor: pointer;
     user-select: none;
-  }
-  .state-badge {
-    font-size: 11px;
-    padding: 2px 5px;
-    border: 1px solid var(--border);
-    background: var(--surface);
-  }
-  .state-badge.is-live {
-    background: var(--live-bg);
-    font-weight: bold;
   }
   button {
     font-family: inherit;
@@ -365,6 +358,22 @@
     color: var(--muted);
     margin-left: auto;
   }
+  .export-textarea {
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 160px;
+    font-family: monospace;
+    font-size: 12px;
+    background: var(--surface-alt);
+    color: var(--fg);
+    border: 1px solid var(--border);
+    padding: 6px;
+    resize: vertical;
+  }
+  .export-status {
+    font-size: 11px;
+    color: var(--muted);
+  }
   footer {
     margin-top: 16px;
     padding-top: 6px;
@@ -373,6 +382,11 @@
     color: var(--footer-fg);
   }
   @media print {
+    .export-panel,
+    .header-hint,
+    .storage-warning {
+      display: none !important;
+    }
     .hero-box {
       -webkit-box-decoration-break: clone;
       box-decoration-break: clone;
@@ -425,14 +439,19 @@
 <header>
   <h1>Midway Souvenir Checklist</h1>
   <div class="meta" id="meta-line"></div>
+  <div class="header-hint">Tip: Export JSON regularly to back up your progress. Use your browser's zoom (Ctrl/Cmd + / -) if the UI feels too small.</div>
   <div class="stats" id="stats-line"></div>
 </header>
 
 <noscript>
   <div class="noscript-notice">
-    <strong>JAVASCRIPT DISABLED:</strong> This checklist requires JavaScript to load <code>souvenirs-db.js</code>, render souvenirs by hero, and persist your state to <code>souvenir-state.json</code> or <code>localStorage</code>. Please enable JavaScript and reload the page.
+    <strong>JAVASCRIPT DISABLED:</strong> This checklist requires JavaScript to load <code>souvenirs-db.js</code>, render souvenirs by hero, and persist your state to <code>localStorage</code> or cookies. Please enable JavaScript and reload the page.
   </div>
 </noscript>
+
+<div id="storage-warning" class="storage-warning" hidden>
+  <strong>Storage unavailable:</strong> Both <code>localStorage</code> and cookies appear disabled or blocked. Your changes will not persist after closing this page — use <strong>Export JSON</strong> to save your progress.
+</div>
 
 <fieldset class="controls">
   <legend>Controls</legend>
@@ -452,17 +471,29 @@
 
   <div class="ctrl-group">
     <button type="button" id="btn-theme">Dark Mode</button>
-    <button type="button" id="btn-link" hidden>Link State File</button>
     <button type="button" id="btn-export">Export JSON</button>
     <button type="button" id="btn-import">Import JSON</button>
     <button type="button" id="btn-scan">Import Screenshot</button>
     <button type="button" id="btn-reset">Reset</button>
-    <span class="state-badge" id="state-badge">State: loading...</span>
     <input type="file" id="file-import" accept=".json,application/json" hidden>
     <input type="file" id="file-scan" accept="image/*" hidden>
     <a href="#shared-section" hidden>[Jump to Shared]</a>
   </div>
 </fieldset>
+
+<section id="export-panel" class="cv-panel export-panel" hidden>
+  <div class="cv-panel-hdr">
+    <strong id="export-title">Export JSON (souvenir-state.json)</strong>
+    <button type="button" id="export-close">Close</button>
+  </div>
+  <div class="cv-panel-actions">
+    <button type="button" id="export-copy">Copy JSON</button>
+    <button type="button" id="export-select">Select All</button>
+    <button type="button" id="export-download">Download File</button>
+    <span class="export-status" id="export-status"></span>
+  </div>
+  <textarea id="export-text" class="export-textarea" readonly spellcheck="false"></textarea>
+</section>
 
 <section id="cv-review" class="cv-panel" hidden>
   <div class="cv-panel-hdr">
@@ -484,7 +515,7 @@
 <main id="app"></main>
 
 <footer>
-  Loads <code>souvenir-state.json</code> on first load (when served over HTTP or linked via File System Access) with <code>localStorage</code> fallback. Export/Import is compatible with <code>midway-collection-*.json</code>.
+  Progress is saved automatically to <code>localStorage</code> with a compact cookie fallback. Export/Import JSON is compatible with <code>souvenir-state.json</code> and <code>midway-collection-*.json</code>.
 </footer>
 
 <script src="souvenirs-db.js"></script>
@@ -495,10 +526,11 @@
   "use strict";
 
   const STORAGE_KEY = "midway_souvenir_collected_v1";
+  const COOKIE_NAME = "midway_souvenir_v1";
   const THEME_KEY = "midway_souvenir_theme_v1";
+  const STATUS_KEY = "midway_souvenir_status_v1";
+  const ORDER_KEY = "midway_souvenir_order_v1";
   const STATE_FILE = "souvenir-state.json";
-  const IDB_NAME = "midway_souvenir_fs_v1";
-  const IDB_STORE = "handles";
   const VALVE_CDN = "https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/";
   const DB = window.SOUVENIRS_DB;
 
@@ -506,8 +538,7 @@
   const statsEl = document.getElementById("stats-line");
   const appEl = document.getElementById("app");
   const themeBtn = document.getElementById("btn-theme");
-  const linkBtn = document.getElementById("btn-link");
-  const stateBadge = document.getElementById("state-badge");
+  const storageWarning = document.getElementById("storage-warning");
 
   // Dark mode toggle (persisted in localStorage, respects prefers-color-scheme by default)
   function isDarkActive() {
@@ -582,51 +613,74 @@
     return null;
   }
 
-  // IndexedDB helpers for persisting FileSystemFileHandle across reloads
-  function openHandleDB() {
-    return new Promise(function (resolve, reject) {
-      if (!window.indexedDB) { resolve(null); return; }
-      const req = indexedDB.open(IDB_NAME, 1);
-      req.onupgradeneeded = function () {
-        req.result.createObjectStore(IDB_STORE);
-      };
-      req.onsuccess = function () { resolve(req.result); };
-      req.onerror = function () { reject(req.error); };
-    });
+  // Compact 184-bit bitmask cookie helpers (base64url, prefixed with patch)
+  function encodeBitmask(set) {
+    const bytes = new Uint8Array(Math.ceil(DB.items.length / 8));
+    for (let i = 0; i < DB.items.length; i++) {
+      if (set.has(DB.items[i].slug)) {
+        bytes[i >> 3] |= (1 << (i & 7));
+      }
+    }
+    let bin = "";
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    const b64 = btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    return DB.version.patch + ":" + b64;
   }
 
-  async function loadSavedHandle() {
+  function decodeBitmask(raw) {
+    if (!raw) return null;
+    const prefix = DB.version.patch + ":";
+    if (raw.indexOf(prefix) !== 0) return null;
     try {
-      const db = await openHandleDB();
-      if (!db) return null;
-      return await new Promise(function (resolve) {
-        const tx = db.transaction(IDB_STORE, "readonly");
-        const req = tx.objectStore(IDB_STORE).get("stateFile");
-        req.onsuccess = function () { resolve(req.result || null); };
-        req.onerror = function () { resolve(null); };
-      });
+      let b64 = raw.slice(prefix.length).replace(/-/g, "+").replace(/_/g, "/");
+      while (b64.length % 4) b64 += "=";
+      const bin = atob(b64);
+      const expectedBytes = Math.ceil(DB.items.length / 8);
+      if (bin.length !== expectedBytes) return null;
+      const s = new Set();
+      for (let i = 0; i < DB.items.length; i++) {
+        if (bin.charCodeAt(i >> 3) & (1 << (i & 7))) {
+          s.add(DB.items[i].slug);
+        }
+      }
+      return s;
     } catch (_) {
       return null;
     }
   }
 
-  async function saveHandle(handle) {
+  function readCookieValue(name) {
     try {
-      const db = await openHandleDB();
-      if (!db) return;
-      await new Promise(function (resolve) {
-        const tx = db.transaction(IDB_STORE, "readwrite");
-        tx.objectStore(IDB_STORE).put(handle, "stateFile");
-        tx.oncomplete = function () { resolve(); };
-        tx.onerror = function () { resolve(); };
-      });
+      const parts = document.cookie ? document.cookie.split(";") : [];
+      const prefix = name + "=";
+      for (let i = 0; i < parts.length; i++) {
+        const part = parts[i].trim();
+        if (part.indexOf(prefix) === 0) {
+          return decodeURIComponent(part.slice(prefix.length));
+        }
+      }
     } catch (_) {}
+    return null;
+  }
+
+  function loadFromCookie() {
+    return decodeBitmask(readCookieValue(COOKIE_NAME));
+  }
+
+  function saveToCookie(set) {
+    try {
+      const val = encodeBitmask(set);
+      document.cookie = COOKIE_NAME + "=" + encodeURIComponent(val) + "; Max-Age=31536000; SameSite=Lax; path=/";
+      return readCookieValue(COOKIE_NAME) === val;
+    } catch (_) {
+      return false;
+    }
   }
 
   function loadFromLocalStorage() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
+      if (raw !== null) {
         const arr = JSON.parse(raw);
         if (Array.isArray(arr)) {
           const s = new Set();
@@ -637,49 +691,70 @@
         }
       }
     } catch (_) {}
-    return new Set();
+    return null;
   }
 
   function saveToLocalStorage(set) {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(set)));
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function checkAnyStorageWritable() {
+    try {
+      const probeKey = "__midway_probe__";
+      localStorage.setItem(probeKey, "1");
+      localStorage.removeItem(probeKey);
+      return true;
+    } catch (_) {}
+    try {
+      document.cookie = "__midway_probe__=1; SameSite=Lax; path=/";
+      const ok = readCookieValue("__midway_probe__") === "1";
+      document.cookie = "__midway_probe__=; Max-Age=0; SameSite=Lax; path=/";
+      return ok;
+    } catch (_) {}
+    return false;
+  }
+
+  function loadPref(key, allowed, fallback) {
+    try {
+      const val = localStorage.getItem(key);
+      if (val && allowed.indexOf(val) !== -1) return val;
+    } catch (_) {}
+    return fallback;
+  }
+
+  function savePref(key, val) {
+    try {
+      localStorage.setItem(key, val);
     } catch (_) {}
   }
 
-  let fileHandle = null;
-  let pendingHandle = null;
-  let writeChain = Promise.resolve();
-  let collected = loadFromLocalStorage();
-  let filterStatus = "all";
-  let orderMode = "alpha";
-
-  function setBadge(text, isLive) {
-    stateBadge.textContent = text;
-    stateBadge.classList.toggle("is-live", !!isLive);
+  let collected = new Set();
+  const fromLS = loadFromLocalStorage();
+  if (fromLS !== null) {
+    collected = fromLS;
+    saveToCookie(collected);
+  } else {
+    const fromCookie = loadFromCookie();
+    if (fromCookie !== null) {
+      collected = fromCookie;
+      saveToLocalStorage(collected);
+    }
   }
+
+  let filterStatus = loadPref(STATUS_KEY, ["all", "uncollected", "collected"], "all");
+  let orderMode = loadPref(ORDER_KEY, ["alpha", "bucket"], "alpha");
+
+  storageWarning.hidden = checkAnyStorageWritable();
 
   function persistState() {
-    saveToLocalStorage(collected);
-    if (!fileHandle) return;
-    const json = JSON.stringify(buildPayload(collected), null, 2) + "\n";
-    const handleRef = fileHandle;
-    writeChain = writeChain.then(async function () {
-      try {
-        const writable = await handleRef.createWritable();
-        await writable.write(json);
-        await writable.close();
-        setBadge("State: " + handleRef.name + " (live)", true);
-      } catch (err) {
-        setBadge("State: write failed (saved in localStorage)", false);
-      }
-    });
-  }
-
-  async function readFromHandle(handle) {
-    const file = await handle.getFile();
-    const text = await file.text();
-    if (!text.trim()) return new Set();
-    return parseStateData(JSON.parse(text));
+    const okLS = saveToLocalStorage(collected);
+    const okCookie = saveToCookie(collected);
+    storageWarning.hidden = okLS || okCookie;
   }
 
   // Pre-group items by onlyHero (null = shared)
@@ -1030,63 +1105,78 @@
     }
   });
 
-  // Filter & Order controls
+  // Filter & Order controls (persisted in localStorage)
   document.querySelectorAll('input[name="status"]').forEach(function (el) {
+    el.checked = (el.value === filterStatus);
     el.addEventListener("change", function () {
       filterStatus = el.value;
+      savePref(STATUS_KEY, filterStatus);
       render();
     });
   });
 
   document.querySelectorAll('input[name="order"]').forEach(function (el) {
+    el.checked = (el.value === orderMode);
     el.addEventListener("change", function () {
       orderMode = el.value;
+      savePref(ORDER_KEY, orderMode);
       render();
     });
   });
 
-  // Link / Reconnect external state JSON file (File System Access API)
-  const hasFS = typeof window.showOpenFilePicker === "function";
-  if (hasFS) {
-    linkBtn.hidden = false;
-    linkBtn.addEventListener("click", async function () {
-      try {
-        let handle = pendingHandle;
-        if (!handle) {
-          const picked = await window.showOpenFilePicker({
-            multiple: false,
-            types: [{ description: "JSON State File", accept: { "application/json": [".json"] } }]
-          });
-          handle = picked[0];
-        }
-        const perm = await handle.requestPermission({ mode: "readwrite" });
-        if (perm !== "granted") return;
+  // Export JSON (midway-collection / souvenir-state format)
+  const exportPanel = document.getElementById("export-panel");
+  const exportTitle = document.getElementById("export-title");
+  const exportText = document.getElementById("export-text");
+  const exportStatus = document.getElementById("export-status");
 
-        fileHandle = handle;
-        pendingHandle = null;
-        await saveHandle(handle);
-
-        const fromFile = await readFromHandle(handle);
-        if (fromFile && (fromFile.size > 0 || collected.size === 0)) {
-          collected = fromFile;
-          saveToLocalStorage(collected);
-        } else {
-          persistState();
-        }
-        linkBtn.textContent = "Change State File";
-        setBadge("State: " + handle.name + " (live)", true);
-        render();
-      } catch (err) {
-        if (err && err.name !== "AbortError") {
-          alert("Could not link state file: " + err.message);
-        }
-      }
-    });
+  function openExportPanel(slugSet, label) {
+    const json = JSON.stringify(buildPayload(slugSet), null, 2) + "\n";
+    exportTitle.textContent = label ? ("Export JSON — " + label + " (" + STATE_FILE + ")") : ("Export JSON (" + STATE_FILE + ")");
+    exportText.value = json;
+    exportStatus.textContent = slugSet.size + " collected souvenirs";
+    exportPanel.hidden = false;
+    exportText.focus();
+    exportText.select();
   }
 
-  // Export JSON (midway-collection / souvenir-state format)
   document.getElementById("btn-export").addEventListener("click", function () {
-    const blob = new Blob([JSON.stringify(buildPayload(collected), null, 2) + "\n"], { type: "application/json" });
+    openExportPanel(collected, "");
+  });
+
+  document.getElementById("export-close").addEventListener("click", function () {
+    exportPanel.hidden = true;
+  });
+
+  document.getElementById("export-select").addEventListener("click", function () {
+    exportText.focus();
+    exportText.select();
+    exportStatus.textContent = "Selected";
+  });
+
+  document.getElementById("export-copy").addEventListener("click", function () {
+    const text = exportText.value;
+    function fallbackCopy() {
+      exportText.focus();
+      exportText.select();
+      try {
+        const ok = document.execCommand("copy");
+        exportStatus.textContent = ok ? "Copied to clipboard." : "Selected — press Ctrl+C to copy.";
+      } catch (_) {
+        exportStatus.textContent = "Selected — press Ctrl+C to copy.";
+      }
+    }
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      navigator.clipboard.writeText(text).then(function () {
+        exportStatus.textContent = "Copied to clipboard.";
+      }, fallbackCopy);
+    } else {
+      fallbackCopy();
+    }
+  });
+
+  document.getElementById("export-download").addEventListener("click", function () {
+    const blob = new Blob([exportText.value], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -1094,7 +1184,7 @@
     document.body.appendChild(a);
     a.click();
     a.remove();
-    URL.revokeObjectURL(url);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
   });
 
   // Import JSON (supports souvenir-state.json, midway-collection-*.json, or souvenir-checklist.json)
@@ -1264,16 +1354,7 @@
   });
 
   document.getElementById("cv-export").addEventListener("click", function () {
-    const payload = JSON.stringify(buildPayload(buildCvResultSet()), null, 2);
-    const blob = new Blob([payload], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = STATE_FILE;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
+    openExportPanel(buildCvResultSet(), "Screenshot Scan");
   });
 
   // Reset
@@ -1284,54 +1365,7 @@
     render();
   });
 
-  // Initial load: 1) saved FileSystemFileHandle if granted, 2) fetch ./souvenir-state.json, 3) localStorage
-  async function init() {
-    let loadedSource = "localStorage";
-
-    if (hasFS) {
-      const saved = await loadSavedHandle();
-      if (saved) {
-        try {
-          const perm = await saved.queryPermission({ mode: "readwrite" });
-          if (perm === "granted") {
-            fileHandle = saved;
-            const fromFile = await readFromHandle(saved);
-            if (fromFile) {
-              collected = fromFile;
-              saveToLocalStorage(collected);
-            }
-            linkBtn.textContent = "Change State File";
-            setBadge("State: " + saved.name + " (live)", true);
-            render();
-            return;
-          } else {
-            pendingHandle = saved;
-            linkBtn.textContent = "Reconnect " + saved.name;
-          }
-        } catch (_) {}
-      }
-    }
-
-    // Try loading souvenir-state.json over HTTP (no-op on file:// CORS)
-    if (location.protocol !== "file:") {
-      try {
-        const res = await fetch("./" + STATE_FILE, { cache: "no-store" });
-        if (res.ok) {
-          const fromJson = parseStateData(await res.json());
-          if (fromJson && (fromJson.size > 0 || collected.size === 0)) {
-            collected = fromJson;
-            saveToLocalStorage(collected);
-            loadedSource = STATE_FILE + " (read) + localStorage";
-          }
-        }
-      } catch (_) {}
-    }
-
-    setBadge("State: " + loadedSource, false);
-    render();
-  }
-
-  init();
+  render();
 })();
 </script>
 </body>
